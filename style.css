@@ -893,3 +893,9 @@ body, html { background: var(--bg-primary); color: var(--text-primary); }
 .weekday-header { font-size: 13px; }
 .cal-cell.morning::before,
 .cal-cell.night::before { left: 8px; right: 8px; bottom: 4px; }
+
+/* ======= v14：白天主題底色改為更深的中性灰 ======= */
+:root { --bg-primary: #c3c8d1; }
+.info-card.morning { background: linear-gradient(var(--tint-morning), var(--tint-morning)), var(--bg-card); }
+.info-card.night   { background: linear-gradient(var(--tint-night), var(--tint-night)), var(--bg-card); }
+.info-card.off     { background: linear-gradient(var(--tint-off), var(--tint-off)), var(--bg-card); }
