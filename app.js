@@ -190,16 +190,27 @@ function getDays(year, month) {
   return Array.from({ length: daysInMonth(year, month - 1) }, (_, i) => i + 1);
 }
 
-function buildPickerItems(containerId, items, selectedVal, formatFn) {
+const LOOP_COPIES = 5;
+const LOOP_MID = 2;
+
+function buildPickerItems(containerId, items, selectedVal, formatFn, loop = false) {
   const scroll = document.getElementById(containerId);
   scroll.innerHTML = '';
-  items.forEach(val => {
-    const item = document.createElement('div');
-    item.className = 'picker-item' + (val === selectedVal ? ' selected' : '');
-    item.textContent = formatFn ? formatFn(val) : String(val);
-    item.dataset.val = val;
-    scroll.appendChild(item);
-  });
+  const copies = loop ? LOOP_COPIES : 1;
+  const selIdx = items.indexOf(selectedVal);
+  const targetDomIdx = loop ? LOOP_MID * items.length + selIdx : selIdx;
+
+  let domIdx = 0;
+  for (let c = 0; c < copies; c++) {
+    items.forEach(val => {
+      const item = document.createElement('div');
+      item.className = 'picker-item' + (domIdx === targetDomIdx ? ' selected' : '');
+      item.textContent = formatFn ? formatFn(val) : String(val);
+      item.dataset.val = val;
+      scroll.appendChild(item);
+      domIdx++;
+    });
+  }
 
   // Add highlight bar
   const col = scroll.parentElement;
@@ -211,29 +222,30 @@ function buildPickerItems(containerId, items, selectedVal, formatFn) {
 }
 
 function scrollPickerToValues() {
-  scrollTo('yearScroll',  years,             pickerYear,  null);
-  scrollTo('monthScroll', months,            pickerMonth, null);
+  scrollTo('yearScroll',  years,             pickerYear,  null, false);
+  scrollTo('monthScroll', months,            pickerMonth, null, true);
   const days = getDays(pickerYear, pickerMonth);
   const clampedDay = Math.min(pickerDay, days[days.length - 1]);
-  scrollTo('dayScroll',   days,              clampedDay,  null);
+  scrollTo('dayScroll',   days,              clampedDay,  null, true);
 }
 
-function scrollTo(scrollId, items, selectedVal, formatFn) {
-  buildPickerItems(scrollId, items, selectedVal, formatFn);
+function scrollTo(scrollId, items, selectedVal, formatFn, loop = false) {
+  buildPickerItems(scrollId, items, selectedVal, formatFn, loop);
   const scroll = document.getElementById(scrollId);
   const idx = items.indexOf(selectedVal);
   if (idx === -1) return;
-  const targetY = idx * 40; // each item is 40px
+  const domIdx = loop ? LOOP_MID * items.length + idx : idx;
+  const targetY = domIdx * 40; // each item is 40px
   scroll.style.transition = 'none';
   scroll.style.transform = `translateY(-${targetY}px)`;
   // Mark selected
   scroll.querySelectorAll('.picker-item').forEach((el, i) => {
-    el.classList.toggle('selected', i === idx);
+    el.classList.toggle('selected', i === domIdx);
   });
 }
 
 // ===== 觸控滾輪邏輯 =====
-function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
+function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect, loop = false) {
   const col    = document.getElementById(colId);
   const scroll = document.getElementById(scrollId);
 
@@ -245,6 +257,7 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
   let lastY = 0;
   let lastTime = 0;
   let animFrame = null;
+  let resetTimer = null;
 
   function getTranslate() {
     const style = window.getComputedStyle(scroll);
@@ -252,15 +265,26 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
     return mat.m42;
   }
 
+  function recenterTranslate(t, len) {
+    const cycleH = len * 40;
+    const minCenter = -(LOOP_MID + 1) * cycleH;
+    const maxCenter = -LOOP_MID * cycleH;
+    while (t > maxCenter) t -= cycleH;
+    while (t < minCenter) t += cycleH;
+    return t;
+  }
+
   function snapToItem(translate) {
     const items = getItems();
     const itemH = 40;
+    const totalLen = loop ? items.length * LOOP_COPIES : items.length;
     const maxTranslate = 0;
-    const minTranslate = -(items.length - 1) * itemH;
+    const minTranslate = -(totalLen - 1) * itemH;
     let clamped = Math.max(minTranslate, Math.min(maxTranslate, translate));
-    let idx = Math.round(-clamped / itemH);
-    idx = Math.max(0, Math.min(items.length - 1, idx));
-    return { idx, translate: -idx * itemH };
+    let domIdx = Math.round(-clamped / itemH);
+    domIdx = Math.max(0, Math.min(totalLen - 1, domIdx));
+    const realIdx = loop ? ((domIdx % items.length) + items.length) % items.length : domIdx;
+    return { domIdx, realIdx, translate: -domIdx * itemH };
   }
 
   function applyTranslate(y, animated = true) {
@@ -268,18 +292,45 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
     scroll.style.transform = `translateY(${y}px)`;
   }
 
-  function highlightItem(idx) {
+  function highlightItem(domIdx) {
     scroll.querySelectorAll('.picker-item').forEach((el, i) => {
-      el.classList.toggle('selected', i === idx);
+      el.classList.toggle('selected', i === domIdx);
     });
+  }
+
+  function scheduleLoopReset(domIdx, realIdx) {
+    if (!loop) return;
+    clearTimeout(resetTimer);
+    const items = getItems();
+    const midIdx = LOOP_MID * items.length + realIdx;
+    if (domIdx === midIdx) return;
+    resetTimer = setTimeout(() => {
+      if (isDragging) return;
+      const curItems = getItems();
+      const targetIdx = LOOP_MID * curItems.length + realIdx;
+      const targetT = -targetIdx * 40;
+      applyTranslate(targetT, false);
+      highlightItem(targetIdx);
+      currentTranslate = targetT;
+    }, 260);
   }
 
   function onPointerDown(e) {
     if (animFrame) cancelAnimationFrame(animFrame);
+    clearTimeout(resetTimer);
     isDragging = true;
     startY = e.touches ? e.touches[0].clientY : e.clientY;
-    startTranslate = getTranslate();
-    currentTranslate = startTranslate;
+    let t = getTranslate();
+    if (loop) {
+      const len = getItems().length;
+      const recentered = recenterTranslate(t, len);
+      if (recentered !== t) {
+        t = recentered;
+        applyTranslate(t, false);
+      }
+    }
+    startTranslate = t;
+    currentTranslate = t;
     velocity = 0;
     lastY = startY;
     lastTime = Date.now();
@@ -297,14 +348,27 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
     lastTime = now;
 
     const items = getItems();
-    const maxT = 40; // allow slight drag past edge
-    const minT = -(items.length - 1) * 40 - maxT;
-    currentTranslate = Math.max(minT, Math.min(maxT, startTranslate + dy));
+    if (loop) {
+      const cycleH = items.length * 40;
+      let next = startTranslate + dy;
+      if (next > -cycleH) {
+        startTranslate -= cycleH;
+        next -= cycleH;
+      } else if (next < -(LOOP_COPIES - 1) * cycleH) {
+        startTranslate += cycleH;
+        next += cycleH;
+      }
+      currentTranslate = next;
+    } else {
+      const maxT = 40; // allow slight drag past edge
+      const minT = -(items.length - 1) * 40 - maxT;
+      currentTranslate = Math.max(minT, Math.min(maxT, startTranslate + dy));
+    }
     scroll.style.transform = `translateY(${currentTranslate}px)`;
 
     // Live highlight
-    const { idx } = snapToItem(currentTranslate);
-    highlightItem(idx);
+    const { domIdx } = snapToItem(currentTranslate);
+    highlightItem(domIdx);
     e.preventDefault();
   }
 
@@ -314,17 +378,18 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
 
     // Inertia
     let translate = currentTranslate + velocity * 8;
-    const { idx, translate: snapped } = snapToItem(translate);
+    const { domIdx, realIdx, translate: snapped } = snapToItem(translate);
 
     applyTranslate(snapped, true);
-    highlightItem(idx);
+    highlightItem(domIdx);
     currentTranslate = snapped;
 
     // Commit value
     const items = getItems();
-    if (items[idx] !== undefined) {
-      onSelect(items[idx]);
+    if (items[realIdx] !== undefined) {
+      onSelect(items[realIdx]);
     }
+    scheduleLoopReset(domIdx, realIdx);
   }
 
   col.addEventListener('touchstart', onPointerDown, { passive: false });
@@ -339,22 +404,34 @@ function initPicker(colId, scrollId, getItems, getCurrentVal, onSelect) {
   // Wheel support
   col.addEventListener('wheel', (e) => {
     e.preventDefault();
+    clearTimeout(resetTimer);
     const items = getItems();
-    const curT = getTranslate();
-    const { idx } = snapToItem(curT);
+    let curT = getTranslate();
+    if (loop) {
+      const recentered = recenterTranslate(curT, items.length);
+      if (recentered !== curT) {
+        curT = recentered;
+        applyTranslate(curT, false);
+        void scroll.offsetHeight;
+      }
+    }
+    const { domIdx } = snapToItem(curT);
     const dir = e.deltaY > 0 ? 1 : -1;
-    const newIdx = Math.max(0, Math.min(items.length - 1, idx + dir));
-    const newT = -newIdx * 40;
+    const totalLen = loop ? items.length * LOOP_COPIES : items.length;
+    const newDomIdx = Math.max(0, Math.min(totalLen - 1, domIdx + dir));
+    const newRealIdx = loop ? ((newDomIdx % items.length) + items.length) % items.length : newDomIdx;
+    const newT = -newDomIdx * 40;
     applyTranslate(newT, true);
-    highlightItem(newIdx);
+    highlightItem(newDomIdx);
     currentTranslate = newT;
-    onSelect(items[newIdx]);
+    onSelect(items[newRealIdx]);
+    scheduleLoopReset(newDomIdx, newRealIdx);
   }, { passive: false });
 }
 
 // ===== 初始化滾輪 =====
 function initAllPickers() {
-  // Year
+  // Year (有限範圍 2020-2050)
   initPicker('yearPicker', 'yearScroll',
     () => years,
     () => pickerYear,
@@ -362,10 +439,11 @@ function initAllPickers() {
       pickerYear = val;
       rebuildDayPicker();
       triggerPickerUpdate();
-    }
+    },
+    false
   );
 
-  // Month
+  // Month (循環 1-12)
   initPicker('monthPicker', 'monthScroll',
     () => months,
     () => pickerMonth,
@@ -373,24 +451,26 @@ function initAllPickers() {
       pickerMonth = val;
       rebuildDayPicker();
       triggerPickerUpdate();
-    }
+    },
+    true
   );
 
-  // Day
+  // Day (循環 1-當月最後一天)
   initPicker('dayPicker', 'dayScroll',
     () => getDays(pickerYear, pickerMonth),
     () => pickerDay,
     (val) => {
       pickerDay = val;
       triggerPickerUpdate();
-    }
+    },
+    true
   );
 }
 
 function rebuildDayPicker() {
   const days = getDays(pickerYear, pickerMonth);
   pickerDay = Math.min(pickerDay, days[days.length - 1]);
-  scrollTo('dayScroll', days, pickerDay, null);
+  scrollTo('dayScroll', days, pickerDay, null, true);
   // Re-init not needed, getItems() is dynamic
 }
 
@@ -406,9 +486,9 @@ function triggerPickerUpdate() {
 // ===== 啟動 =====
 function init() {
   // Build initial pickers
-  scrollTo('yearScroll',  years,                       pickerYear,  null);
-  scrollTo('monthScroll', months,                      pickerMonth, null);
-  scrollTo('dayScroll',   getDays(pickerYear, pickerMonth), pickerDay, null);
+  scrollTo('yearScroll',  years,                            pickerYear,  null, false);
+  scrollTo('monthScroll', months,                           pickerMonth, null, true);
+  scrollTo('dayScroll',   getDays(pickerYear, pickerMonth), pickerDay,   null, true);
 
   initAllPickers();
   renderCalendar();
