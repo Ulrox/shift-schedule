@@ -942,3 +942,23 @@ body, html { background: var(--bg-primary); color: var(--text-primary); }
 .info-date { white-space: normal; }
 .info-lunar-inline { display: inline-block; white-space: nowrap; }
 .info-lunar-inline { margin-left: 0; }
+
+/* ======= v16：資訊卡國曆＋農曆固定同一行，字體依手機寬度放大 ======= */
+.info-card { margin: 8px 12px; padding: 10px 12px; gap: 8px; }
+.info-icon { font-size: 22px; width: 22px; text-align: center; }
+.info-text { min-width: 0; flex: 1; }
+.info-date {
+  --s: clamp(13px, calc((100vw - 78px) / 19.4), 19px);
+  font-size: var(--s);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-mid);
+}
+.info-lunar-inline {
+  display: inline;
+  white-space: nowrap;
+  font-size: calc(var(--s) * 0.88);
+  margin-left: 0;
+  color: var(--text-mid);
+}
+.info-shift { font-size: 21px; }
