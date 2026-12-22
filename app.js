@@ -425,3 +425,31 @@ if ('serviceWorker' in navigator) {
       .catch(err => console.log('SW error:', err));
   });
 }
+
+// ===== 主題切換：自動 / 白天 / 黑夜 =====
+const THEME_KEY = 'shiftTheme';
+const THEME_ORDER = ['auto', 'light', 'dark'];
+const THEME_LABELS = { auto: '🌓 自動', light: '☀️ 白天', dark: '🌙 黑夜' };
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function getThemeMode() {
+  try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
+}
+
+function applyTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode);
+  const isDark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
+  const meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', isDark ? '#16181d' : '#ffffff');
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = THEME_LABELS[mode];
+}
+
+function cycleTheme() {
+  const next = THEME_ORDER[(THEME_ORDER.indexOf(getThemeMode()) + 1) % THEME_ORDER.length];
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+}
+
+darkQuery.addEventListener('change', () => applyTheme(getThemeMode()));
+document.addEventListener('DOMContentLoaded', () => applyTheme(getThemeMode()));

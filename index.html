@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="工作班表" />
   <meta name="description" content="爸爸排班行事曆 - 早班、晚班、休假一目瞭然" />
   <title>工作班表行事曆</title>
@@ -16,6 +16,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // 先套用主題，避免畫面閃一下
+    (function () {
+      var m = 'auto';
+      try { m = localStorage.getItem('shiftTheme') || 'auto'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', m);
+    })();
+  </script>
 </head>
 <body>
   <div class="app-wrapper">
@@ -26,6 +34,7 @@
         <div class="header-text">
           <h1 class="app-title">工作班表</h1>
         </div>
+        <button class="theme-btn" id="themeBtn" onclick="cycleTheme()" aria-label="切換顯示模式">🌓 自動</button>
         <button class="today-btn" id="todayBtn" onclick="goToToday()">今天</button>
       </div>
     </header>

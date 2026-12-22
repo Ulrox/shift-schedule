@@ -642,3 +642,180 @@ body {
 .legend-dot.night   { width: 18px; height: 4px; background: #ef5350; border-radius: 2px; }
 .legend-dot.off     { width: 14px; height: 14px; background: var(--off-bg); border: 1.5px solid var(--off-border) !important; border-radius: 4px; }
 .legend-item { gap: 7px; }
+
+/* =====================================================
+   v11：白天 / 黑夜 主題（預設白天，auto 跟隨手機）
+   ===================================================== */
+:root {
+  --bg-primary: #f1f3f7;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(0,0,0,0.04);
+  --text-primary: #1b1d22;
+  --text-secondary: #6a707c;
+  --accent: #2f7cf6;
+  --accent-glow: rgba(47,124,246,0.3);
+  --border-soft: rgba(0,0,0,0.09);
+  --shadow-soft: 0 4px 18px rgba(20,30,60,0.08);
+
+  --cell-bg: #f6f7fa;
+  --cell-border: rgba(0,0,0,0.07);
+  --picker-bg: #f1f3f7;
+  --nav-bg: rgba(47,124,246,0.06);
+  --sun: #e53935;
+  --sat: #1976d2;
+  --hol: #d32f2f;
+  --term: #0b7a32;
+
+  --off-bg: #ccf5d6;
+  --off-text: #1b5e20;
+  --off-border: #66bb6a;
+  --off-hol: #c62828;
+  --off-term: #0b6b2a;
+
+  --tint-morning: rgba(66,165,245,0.14);
+  --tint-night: rgba(239,83,80,0.11);
+  --tint-off: rgba(102,187,106,0.20);
+}
+
+/* 黑夜變數（兩處共用同一組） */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg-primary: #0f1115; --bg-secondary: #16181d; --bg-card: #1e2026;
+    --bg-glass: rgba(255,255,255,0.07);
+    --text-primary: #f2f3f5; --text-secondary: #9aa0ab;
+    --accent: #4c9aff; --accent-glow: rgba(76,154,255,0.35);
+    --border-soft: rgba(255,255,255,0.10);
+    --shadow-soft: 0 8px 24px rgba(0,0,0,0.45);
+    --cell-bg: #262830; --cell-border: rgba(255,255,255,0.08);
+    --picker-bg: #15171c; --nav-bg: rgba(76,154,255,0.10);
+    --sun: #ff8a8a; --sat: #8cc4ff; --hol: #ff7b7b; --term: #6fe39a;
+    --off-bg: #1f4f30; --off-text: #d3f7dd; --off-border: #4caf70;
+    --off-hol: #ff9b9b; --off-term: #8cf0b0;
+    --tint-morning: rgba(66,165,245,0.18);
+    --tint-night: rgba(239,83,80,0.16);
+    --tint-off: rgba(102,187,106,0.20);
+  }
+}
+:root[data-theme="dark"] {
+  --bg-primary: #0f1115; --bg-secondary: #16181d; --bg-card: #1e2026;
+  --bg-glass: rgba(255,255,255,0.07);
+  --text-primary: #f2f3f5; --text-secondary: #9aa0ab;
+  --accent: #4c9aff; --accent-glow: rgba(76,154,255,0.35);
+  --border-soft: rgba(255,255,255,0.10);
+  --shadow-soft: 0 8px 24px rgba(0,0,0,0.45);
+  --cell-bg: #262830; --cell-border: rgba(255,255,255,0.08);
+  --picker-bg: #15171c; --nav-bg: rgba(76,154,255,0.10);
+  --sun: #ff8a8a; --sat: #8cc4ff; --hol: #ff7b7b; --term: #6fe39a;
+  --off-bg: #1f4f30; --off-text: #d3f7dd; --off-border: #4caf70;
+  --off-hol: #ff9b9b; --off-term: #8cf0b0;
+  --tint-morning: rgba(66,165,245,0.18);
+  --tint-night: rgba(239,83,80,0.16);
+  --tint-off: rgba(102,187,106,0.20);
+}
+
+/* ---- 基本底色 ---- */
+body, html { background: var(--bg-primary); color: var(--text-primary); }
+@media (min-width: 480px) { body { background: var(--bg-primary); } }
+.app-wrapper { background: var(--bg-primary); }
+
+/* ---- 標題列 ---- */
+.app-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: none;
+}
+.app-title {
+  background: none;
+  -webkit-text-fill-color: var(--text-primary);
+  color: var(--text-primary);
+}
+.header-icon { filter: none; }
+.today-btn {
+  background: var(--accent);
+  box-shadow: 0 3px 10px var(--accent-glow);
+  color: #fff;
+}
+.theme-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-glass);
+  color: var(--text-primary);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-btn:active { transform: scale(0.95); }
+
+/* ---- 圖例 / 日期滾輪 ---- */
+.legend-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-soft); }
+.picker-section { background: var(--bg-secondary); }
+.picker-col { background: var(--picker-bg); border-color: var(--border-soft); }
+.picker-col::before { background: linear-gradient(to bottom, var(--picker-bg), transparent); }
+.picker-col::after  { background: linear-gradient(to top, var(--picker-bg), transparent); }
+.picker-col .picker-highlight {
+  background: var(--accent-glow);
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  opacity: .55;
+}
+
+/* ---- 資訊卡 ---- */
+.info-card { background: var(--bg-card); border-color: var(--border-soft); box-shadow: var(--shadow-soft); }
+.info-card.morning { background: var(--tint-morning); border-color: #42a5f5; box-shadow: var(--shadow-soft); }
+.info-card.night   { background: var(--tint-night);   border-color: #ef5350; box-shadow: var(--shadow-soft); }
+.info-card.off     { background: var(--tint-off);     border-color: #66bb6a; box-shadow: var(--shadow-soft); }
+
+/* ---- 月曆卡片 ---- */
+.calendar-section { background: var(--bg-card); border-color: var(--border-soft); box-shadow: var(--shadow-soft); }
+.calendar-nav { background: var(--nav-bg); border-bottom-color: var(--border-soft); }
+.nav-btn { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-soft); }
+.nav-btn:active { background: var(--nav-bg); }
+.weekday-header:first-child { color: var(--sun); }
+.weekday-header:last-child  { color: var(--sat); }
+
+/* ---- 日期格 ---- */
+.cal-cell.morning,
+.cal-cell.night {
+  background: var(--cell-bg);
+  border: 1.5px solid var(--cell-border);
+  color: var(--text-primary);
+}
+.cal-cell.off {
+  background: var(--off-bg);
+  border: 1.5px solid var(--off-border);
+  color: var(--off-text);
+}
+.cal-cell.morning .cell-lunar,
+.cal-cell.night .cell-lunar { color: var(--text-secondary); }
+
+.cal-cell.sunday .cell-num,
+.cal-cell.morning.sunday .cell-num,
+.cal-cell.night.sunday .cell-num { color: var(--sun); }
+.cal-cell.saturday .cell-num,
+.cal-cell.morning.saturday .cell-num,
+.cal-cell.night.saturday .cell-num { color: var(--sat); }
+.cal-cell.off.sunday .cell-num   { color: var(--off-hol); }
+.cal-cell.off.saturday .cell-num { color: var(--off-text); }
+
+.cal-cell .cell-event.holiday,
+.cal-cell.morning .cell-event.holiday,
+.cal-cell.night .cell-event.holiday { color: var(--hol); }
+.cal-cell .cell-event.term,
+.cal-cell.morning .cell-event.term,
+.cal-cell.night .cell-event.term { color: var(--term); }
+.cal-cell.off .cell-event.holiday { color: var(--off-hol); }
+.cal-cell.off .cell-event.term    { color: var(--off-term); }
+
+/* 選取日維持螢光黃（兩種模式都一樣） */
+.cal-cell.selected { background: #ffff00 !important; border-color: #e6b800 !important; }
+.cal-cell.selected .cell-num,
+.cal-cell.selected .cell-lunar,
+.cal-cell.selected .cell-event { color: #1a1a00 !important; }
+
+/* 圖例的休假方塊跟著主題 */
+.legend-dot.off { background: var(--off-bg); border: 1.5px solid var(--off-border) !important; }
