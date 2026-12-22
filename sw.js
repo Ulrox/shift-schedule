@@ -1,5 +1,5 @@
 // 爸爸班表行事曆 - Service Worker（離線快取）
-const CACHE_NAME = 'dad-schedule-v16';
+const CACHE_NAME = 'dad-schedule-v17';
 const ASSETS = [
   './',
   './index.html',
