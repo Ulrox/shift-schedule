@@ -632,3 +632,13 @@ body {
 .cal-cell.off     .cell-badge { background: rgba(27,94,32,0.22); color: #1b5e20; }
 .cal-cell.selected .cell-badge { background: rgba(0,0,0,0.18) !important; color: #5a5a00 !important; }
 .cal-cell.selected::before { display: none; }
+
+/* ======= v10：移除右上角小標，圖例改成與月曆一致 ======= */
+.cal-cell .cell-badge { display: none; }
+.cal-cell { padding: 5px 0 6px; }
+
+.legend-dot { border: none !important; border-radius: 3px; }
+.legend-dot.morning { width: 18px; height: 4px; background: #42a5f5; border-radius: 2px; }
+.legend-dot.night   { width: 18px; height: 4px; background: #ef5350; border-radius: 2px; }
+.legend-dot.off     { width: 14px; height: 14px; background: var(--off-bg); border: 1.5px solid var(--off-border) !important; border-radius: 4px; }
+.legend-item { gap: 7px; }
