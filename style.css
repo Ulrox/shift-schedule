@@ -899,3 +899,46 @@ body, html { background: var(--bg-primary); color: var(--text-primary); }
 .info-card.morning { background: linear-gradient(var(--tint-morning), var(--tint-morning)), var(--bg-card); }
 .info-card.night   { background: linear-gradient(var(--tint-night), var(--tint-night)), var(--bg-card); }
 .info-card.off     { background: linear-gradient(var(--tint-off), var(--tint-off)), var(--bg-card); }
+
+/* ======= v15：查詢標題與資訊卡文字放大加深 ======= */
+:root { --text-strong: #000000; --text-mid: #23262d; }
+:root[data-theme="dark"] { --text-strong: #ffffff; --text-mid: #e6e8ec; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] { --text-strong: #ffffff; --text-mid: #e6e8ec; }
+}
+
+.picker-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-mid);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+/* 國曆、農曆：同色，農曆略小（等比放大） */
+.info-date {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-mid);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.info-lunar-inline {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-mid);
+  margin-left: 10px;
+}
+
+/* 班別：最深最醒目 */
+.info-shift {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+
+/* 窄螢幕時，農曆整段一起換行，不會被切成兩半 */
+.info-date { white-space: normal; }
+.info-lunar-inline { display: inline-block; white-space: nowrap; }
+.info-lunar-inline { margin-left: 0; }
