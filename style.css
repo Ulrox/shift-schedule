@@ -819,3 +819,65 @@ body, html { background: var(--bg-primary); color: var(--text-primary); }
 
 /* 圖例的休假方塊跟著主題 */
 .legend-dot.off { background: var(--off-bg); border: 1.5px solid var(--off-border) !important; }
+
+/* =====================================================
+   v12：加強區塊對比（長輩友善）
+   ===================================================== */
+:root {
+  --bg-primary: #dfe4ec;
+  --border-soft: rgba(20,30,60,0.22);
+  --shadow-soft: 0 3px 0 rgba(20,30,60,0.06), 0 8px 22px rgba(20,30,60,0.16);
+  --cell-bg: #f2f4f8;
+  --cell-border: #b9c1d0;
+  --picker-bg: #eef1f6;
+  --nav-bg: #e6eefc;
+  --bar-border: #b9c1d0;
+}
+:root[data-theme="dark"] {
+  --bg-primary: #07080a;
+  --bg-card: #262a33;
+  --border-soft: rgba(255,255,255,0.26);
+  --shadow-soft: 0 0 0 1px rgba(255,255,255,0.06), 0 8px 22px rgba(0,0,0,0.7);
+  --cell-bg: #343945;
+  --cell-border: rgba(255,255,255,0.28);
+  --picker-bg: #1c1f26;
+  --nav-bg: #2a3446;
+  --bar-border: rgba(255,255,255,0.22);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg-primary: #07080a;
+    --bg-card: #262a33;
+    --border-soft: rgba(255,255,255,0.26);
+    --shadow-soft: 0 0 0 1px rgba(255,255,255,0.06), 0 8px 22px rgba(0,0,0,0.7);
+    --cell-bg: #343945;
+    --cell-border: rgba(255,255,255,0.28);
+    --picker-bg: #1c1f26;
+    --nav-bg: #2a3446;
+    --bar-border: rgba(255,255,255,0.22);
+  }
+}
+
+/* 上方各區之間加明顯分隔線 */
+.app-header   { border-bottom: 2px solid var(--bar-border); }
+.legend-bar   { border-bottom: 2px solid var(--bar-border); }
+.picker-section { border-bottom: 2px solid var(--bar-border); }
+.picker-col   { border: 1.5px solid var(--cell-border); }
+
+/* 卡片：更粗的外框 + 更明顯陰影 */
+.info-card        { border-width: 2px; margin-top: 12px; }
+.calendar-section { border: 2px solid var(--bar-border); }
+.calendar-nav     { border-bottom: 2px solid var(--bar-border); }
+.nav-btn          { border-width: 1.5px; }
+
+/* 日期格：邊框更清楚，格與格之間有空隙 */
+.calendar-body { gap: 5px; }
+.cal-cell.morning,
+.cal-cell.night { border: 1.5px solid var(--cell-border); }
+.cal-cell.off   { border-width: 2px; }
+
+/* 文字加重，容易辨識 */
+.cal-cell .cell-num   { font-weight: 800; }
+.cal-cell .cell-lunar { font-weight: 600; font-size: 10.5px; }
+.cal-cell.morning::before,
+.cal-cell.night::before { height: 4px; }
