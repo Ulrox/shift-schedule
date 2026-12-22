@@ -599,3 +599,36 @@ body {
   color: inherit;
 }
 .cal-cell.selected .cell-badge { background: rgba(0,0,0,0.18); color: #5a5a00; }
+
+/* ======= v9：只有休假上色，早/晚班用底部色線 + 右上角小標 ======= */
+.cal-cell.morning,
+.cal-cell.night {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  color: var(--text-primary);
+}
+.cal-cell.morning .cell-lunar,
+.cal-cell.night .cell-lunar { color: var(--text-secondary); opacity: 1; }
+.cal-cell.morning.sunday .cell-num, .cal-cell.night.sunday .cell-num { color: #ff8a8a; }
+.cal-cell.morning.saturday .cell-num, .cal-cell.night.saturday .cell-num { color: #8cc4ff; }
+.cal-cell.morning .cell-event.holiday, .cal-cell.night .cell-event.holiday { color: #ff7b7b; }
+.cal-cell.morning .cell-event.term,    .cal-cell.night .cell-event.term    { color: #6fe39a; }
+
+/* 底部色線 */
+.cal-cell.morning::before,
+.cal-cell.night::before {
+  content: '';
+  position: absolute;
+  left: 7px; right: 7px; bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+}
+.cal-cell.morning::before { background: #42a5f5; }
+.cal-cell.night::before   { background: #ef5350; }
+
+/* 右上角小標：保留原色 */
+.cal-cell.morning .cell-badge { background: #cce8ff; color: #1565c0; }
+.cal-cell.night   .cell-badge { background: #ffd6d6; color: #b71c1c; }
+.cal-cell.off     .cell-badge { background: rgba(27,94,32,0.22); color: #1b5e20; }
+.cal-cell.selected .cell-badge { background: rgba(0,0,0,0.18) !important; color: #5a5a00 !important; }
+.cal-cell.selected::before { display: none; }
